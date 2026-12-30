@@ -1,0 +1,12 @@
+{
+  "name": "nexus-agentbridge",
+  "description": "Local task leases and commit-bound handoffs for coding agents",
+  "owner": {"name": "Lachlan513"},
+  "plugins": [
+    {
+      "name": "agentbridge",
+      "source": "./plugins/agentbridge",
+      "description": "Claim tasks, hand off exact commits and read other agents' handoffs through a local ledger"
+    }
+  ]
+}

@@ -4,24 +4,34 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nexus-agentbridge"
-version = "0.3.0a1"
+version = "0.4.0a1"
 description = "Local-first task leasing, revision-aware handoffs, and review gates for AI-assisted development"
 requires-python = ">=3.10"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 dependencies = []
-keywords = ["ai-agents", "developer-tools", "sqlite", "git", "coordination"]
+keywords = ["ai-agents", "developer-tools", "sqlite", "git", "coordination", "mcp", "claude-code"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Environment :: Console",
     "Intended Audience :: Developers",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Software Development",
 ]
 
 [project.urls]
 Repository = "https://github.com/Lachlan513/NEXUS-AgentBridge"
+Documentation = "https://github.com/Lachlan513/NEXUS-AgentBridge/tree/main/docs"
+Changelog = "https://github.com/Lachlan513/NEXUS-AgentBridge/blob/main/CHANGELOG.md"
 Issues = "https://github.com/Lachlan513/NEXUS-AgentBridge/issues"
 
 [project.scripts]
@@ -29,6 +39,7 @@ agentbridge = "bridge_cli:main"
 agentbridge-checkpoint = "bridge_checkpoint:main"
 agentbridge-exchange = "bridge_exchange:main"
 agentbridge-admin = "bridge_admin:main"
+agentbridge-mcp = "bridge_mcp:main"
 
 [tool.setuptools]
-py-modules = ["agentbridge", "bridge_context", "bridge_cli", "bridge_handoff", "bridge_runner", "bridge_checkpoint", "bridge_exchange", "bridge_admin"]
+py-modules = ["agentbridge", "bridge_context", "bridge_cli", "bridge_handoff", "bridge_runner", "bridge_checkpoint", "bridge_exchange", "bridge_admin", "bridge_mcp"]

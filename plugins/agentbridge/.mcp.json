@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "agentbridge": {
+      "command": "agentbridge-mcp",
+      "args": ["--repo", "${CLAUDE_PROJECT_DIR:-.}"]
+    }
+  }
+}

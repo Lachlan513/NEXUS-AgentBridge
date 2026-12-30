@@ -1,0 +1,10 @@
+{
+  "name": "agentbridge",
+  "version": "0.4.0-alpha.1",
+  "description": "Claim tasks, hand off exact commits and read other agents' handoffs through a local ledger",
+  "author": {"name": "Lachlan513"},
+  "homepage": "https://github.com/Lachlan513/NEXUS-AgentBridge",
+  "repository": "https://github.com/Lachlan513/NEXUS-AgentBridge",
+  "license": "Apache-2.0",
+  "keywords": ["mcp", "multi-agent", "coordination"]
+}

@@ -58,20 +58,21 @@ class Exchange(Ledger):
                     "expires_at": expires_at, "replayed": False}
 
     def inbox(self, target, *, limit=50):
-        """List only metadata for handoffs whose recipient still owns that generation."""
+        """List only metadata (including the revision) for handoffs whose recipient still owns that generation."""
         _label(target)
         if type(limit) is not int or not 1 <= limit <= 1000:
             raise ValueError("Invalid inbox limit")
         with closing(self._connect()) as db:
             now = self._now(db)
             rows = db.execute("""
-                SELECT i.id,i.task,i.source,i.generation,l.expires_at
+                SELECT i.id,i.task,i.source,i.generation,l.expires_at,i.checkpoint
                 FROM handoff_inbox i JOIN tasks t ON i.task=t.id
                 JOIN task_leases l ON l.task=t.id
                 WHERE i.target=? AND t.owner=i.target AND t.status='active'
                 AND l.generation=i.generation AND l.expires_at>?
                 ORDER BY i.task LIMIT ?""", (target, now, limit)).fetchall()
-        return [dict(zip(("id","task","source","generation","expires_at"), row)) for row in rows]
+        return [{**dict(zip(("id","task","source","generation","expires_at"), row)),
+                 "revision": verify_checkpoint(row[5], MAX_BYTES)["revision"]} for row in rows]
 
     def receive(self, target, message_id, *, expected_revision):
         """Return an active recipient's verified envelope; no command is executed."""
