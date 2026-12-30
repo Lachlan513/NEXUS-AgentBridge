@@ -12,4 +12,4 @@ requires-python = ">=3.10"
 agentbridge = "bridge_cli:main"
 
 [tool.setuptools]
-py-modules = ["agentbridge", "bridge_context", "bridge_cli", "bridge_handoff"]
+py-modules = ["agentbridge", "bridge_context", "bridge_cli", "bridge_handoff", "bridge_runner"]
