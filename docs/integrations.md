@@ -1,5 +1,7 @@
 # Integrate independent coding agents
 
+Claude Code and other MCP clients can use the [MCP server](claude-code.md) instead of the commands below.
+
 AgentBridge provides a shared local transaction boundary for task ownership and portable review context. It does not host models or require an API key.
 
 ## Three-agent workflow

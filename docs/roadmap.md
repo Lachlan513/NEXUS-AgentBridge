@@ -1,5 +1,10 @@
 # Roadmap
 
+## Added in 0.4.0a1
+
+- MCP server and Claude Code plugin, checked against the real Claude Code CLI on Linux and macOS.
+- Two-process Git example, coordination benchmark, compatibility matrix and measured adoption page.
+
 ## Implemented in the 0.3.0a1 development version
 
 - Local transactional coordination, explicit handoff, expiring leases and stale-generation rejection.
@@ -12,11 +17,10 @@
 
 ## Next
 
-- Validate live Claude Code and Codex against supported installed versions.
+- Validate Codex and other MCP clients against installed versions.
 - Design safer isolated execution with explicit permission and budget controls.
 - Validate normalized usage imports against documented provider export formats and real measured token counts.
 - Add real public benchmark workloads, qualitative task outcomes and independent reproduction.
-- Establish tested release distribution through PyPI once the owner configures Trusted Publishing.
 - Gather independent usage feedback through ordinary issues and substantive contributions.
 
 The repository is early-stage. No provider endorsement, independent adoption or security certification is claimed.

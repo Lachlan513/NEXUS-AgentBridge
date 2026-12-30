@@ -1,124 +1,92 @@
 # NEXUS AgentBridge
 
 [![Tests](https://github.com/Lachlan513/NEXUS-AgentBridge/actions/workflows/test.yml/badge.svg)](https://github.com/Lachlan513/NEXUS-AgentBridge/actions/workflows/test.yml)
-
 [![PyPI](https://img.shields.io/pypi/v/nexus-agentbridge?include_prereleases)](https://pypi.org/project/nexus-agentbridge/)
 
-A lightweight, local-first coordination layer for developers using more than one AI coding agent. Keep work ownership, handoff context and project decisions in one SQLite database instead of reconstructing session state from scratch.
+AgentBridge stops coding agents that share a machine from working on the same task, and lets one agent hand another an exact Git commit with a truthful check report. It keeps this in one local SQLite file. It has no third-party runtime dependencies, makes no network calls and needs no API key.
 
-## Try a complete workflow
+Status: alpha. Read the [limitations](#limitations) before relying on it.
 
-From a clone or checked-out source archive, with Python 3.10+ and Git installed:
+## Use it with Claude Code
 
-```sh
-python -m pip install .
-python examples/git_review_demo.py --object-format sha1
-python examples/git_review_demo.py --object-format sha256
-```
-
-The demo creates a disposable Git repository, runs real local unit-test processes, transfers a revision-bound checkpoint and demonstrates stale-owner rejection and a dirty-worktree review block. It does not invoke an AI provider or touch an existing project. This is a controlled toy workload, not evidence of independent ecosystem adoption. SHA-256 requires a Git version with object-format support.
-
-## Project origins
-
-AgentBridge is a newly public, standalone implementation of general collaboration patterns used in the larger private NEXUS development project. It grew from the need to coordinate separate AI coding sessions, preserve task ownership, and exchange exact-revision test evidence without repeatedly rebuilding context. The private NEXUS collaboration records predate this public repository; the standalone source code and public history are new. No private source, history, infrastructure configuration or credentials were copied into this repository. See [project origin and scope](docs/project-origin.md).
-
-## What works today
-
-- Atomic task claims, transfers, releases and completion; simultaneous claims have a single winner.
-- Recoverable task leases with TTLs, renewal and generation fencing; stale workers cannot mutate a reclaimed lease through the current ledger API.
-- Task event history and recovery notes, persistent namespaced memory.
-- Portable JSON handoff records with exact-string deduplication and UTF-8 byte budgets.
-- Revision-bound checkpoints: SHA-1/SHA-256 Git snapshot inspection, structured check reports, full serialized byte budgets, integrity validation and fail-closed review readiness policy.
-- Caller-supplied token count accounting, grouped by agent and source.
-- Experimental Claude Code and Codex CLI adapters with explicit opt-in execution, timeouts and dry-run previews.
-- Durable checkpoint inbox: atomic ownership transfer, generation-bound delivery and idempotent retries.
-- Local database backups, deduplicated usage imports, and offline executable availability checks.
-- Installable Python CLI, offline three-agent integration example, unit tests and a reproducible synthetic context benchmark.
-
-The core has no third-party runtime dependencies and no network calls. A provider CLI is invoked only when explicitly requested.
-
-## Install from PyPI
-
-The experimental prerelease is available on [PyPI](https://pypi.org/project/nexus-agentbridge/). Use a clean virtual environment:
+Install the package so that `agentbridge-mcp` is on your PATH (Python 3.10+, Git):
 
 ```sh
-python -m pip install nexus-agentbridge==0.3.0a1
-agentbridge --help
-agentbridge-admin doctor
+pipx install nexus-agentbridge==0.4.0a1
 ```
 
-The maintainer verified installation and these commands on macOS with Python 3.14.3. This is a smoke test, not independent adoption or live provider validation.
+`python -m pip install nexus-agentbridge==0.4.0a1` in a virtual environment also works if you start Claude Code from that environment. Then add the plugin inside Claude Code 2.1.275 or later:
 
-## Install from source
+```text
+/plugin install agentbridge --marketplace Lachlan513/NEXUS-AgentBridge
+```
 
-Python 3.10+; use a virtual environment.
+Or register only the MCP server, without the plugin's skill:
+
+```sh
+claude mcp add --scope user agentbridge -- agentbridge-mcp
+```
+
+Now ask, for example: *"Claim the task fix-login with agentbridge, then fix it."* A second session that tries to claim `fix-login` is refused until the first one finishes, releases it, hands it off or lets the lease expire.
+
+Give each concurrent session its own worker name with `AGENTBRIDGE_AGENT=reviewer claude`. The [Claude Code guide](https://github.com/Lachlan513/NEXUS-AgentBridge/blob/main/docs/claude-code.md) covers worktrees, the tools, other MCP clients and troubleshooting.
+
+## See two agents interoperate, offline
 
 ```sh
 git clone https://github.com/Lachlan513/NEXUS-AgentBridge.git
 cd NEXUS-AgentBridge
-python -m venv .venv
-source .venv/bin/activate
 python -m pip install .
+python examples/mcp_two_agents.py
 ```
 
-On Windows PowerShell activate with `.venv\Scripts\Activate.ps1`.
+The script starts two real server processes with separate Git worktrees and passes a bug fix between them. It shows five accepted steps and four refusals: a duplicate claim, a handoff of uncommitted work, a finish by the previous owner, and a read at the wrong commit. It plays both agents itself, so no model runs.
 
-## Get started offline
+## What it does
 
-```sh
-python demo_workflow.py
-agentbridge --db demo.db claim issue-1 claude
-agentbridge --db demo.db handoff issue-1 claude codex --context "Tests pending"
-agentbridge --db demo.db transfer issue-1 claude codex --note "Run tests"
-agentbridge --db demo.db finish issue-1 codex --note "Reviewed"
-agentbridge --db demo.db events issue-1
-```
+- **Task leases.** One winner per task, with expiry, renewal and a generation number that stops a stale worker from changing a task it has lost.
+- **Commit-bound handoffs.** A handoff changes ownership and stores the checkpoint in one transaction. Through MCP, the commit is read from Git and uncommitted work is refused.
+- **Review gate.** Fails when a required check is missing, skipped or failed, when the commit differs or when the worktree is dirty.
+- **Shared notes and history.** Namespaced notes, an event log per task, usage counts you supply, and verified backups.
+- **Interfaces.** MCP server, Claude Code plugin, command line and Python API.
 
-A handoff prints a JSON record; transfer changes task ownership. Neither sends the record to a model automatically.
-
-```sh
-python -m unittest discover -v
-python benchmark_context.py
-```
-
-## Recover an interrupted task
+## Use the command line
 
 ```sh
 agentbridge --db demo.db lease-claim review-42 claude --ttl 300
 agentbridge --db demo.db lease-transfer review-42 claude 1 codex --note "Review change"
 agentbridge --db demo.db lease-finish review-42 codex 2
-agentbridge --db demo.db status
+agentbridge --db demo.db events review-42
 ```
 
-Example assumes a fresh task. Always use the generation returned by the command. See [leases](docs/leases.md) for expiry, recovery and upgrade requirements; upgrade all clients before using leases. The ledger cannot stop external file modifications by an expired process.
+The number is the generation returned by the previous command. The [quickstart](https://github.com/Lachlan513/NEXUS-AgentBridge/blob/main/docs/quickstart.md) continues from here.
 
-## Revision-bound handoffs
+## Evidence
 
-```sh
-agentbridge-checkpoint git-snapshot .
-agentbridge-checkpoint create < examples/checkpoint.json > checkpoint.json
-agentbridge-checkpoint verify < checkpoint.json
-```
+- [Compatibility](https://github.com/Lachlan513/NEXUS-AgentBridge/blob/main/docs/compatibility.md): what was tested, where, and what was not.
+- [Benchmarks](https://github.com/Lachlan513/NEXUS-AgentBridge/blob/main/docs/benchmarks.md): measured latency and claim correctness, with the command to repeat them.
+- [Ecosystem impact](https://github.com/Lachlan513/NEXUS-AgentBridge/blob/main/docs/ecosystem-impact.md): measured adoption, which is currently none outside the maintainer.
 
-The example is fictional. Replace its placeholder revision with an exact commit, and supply truthful check reports. See [checkpoint protocol](docs/checkpoints.md). The digest detects changes but is not a signature.
+## Limitations
 
-## Coordinate three agents without a model call
+- Coordination is cooperative. Worker names are not identities, and AgentBridge cannot stop an agent from editing files after its lease expires.
+- Check results in a handoff are what the sender reported. Rerun the checks that matter.
+- The database is not encrypted or tamper-proof. Keep secrets out of it, and keep it on a local disk.
+- It does not schedule or start agents, sandbox them or limit their spending. `agentbridge run --execute` inherits the provider's own permissions.
+- Token savings and effects on real development speed have not been measured.
 
-```sh
-python examples/three_agent_demo.py
-agentbridge-admin doctor
-```
+See [security](https://github.com/Lachlan513/NEXUS-AgentBridge/blob/main/SECURITY.md) for the full boundaries.
 
-Use [integration instructions](docs/integrations.md) to deliver revision-bound checkpoints atomically between independently running Claude Code, Codex and local agents. [Local maintenance](docs/maintenance.md) covers backups and normalized usage imports. All example outcomes are synthetic, not live model benchmarks.
+## More
 
-## Measure and contribute
+[Architecture](https://github.com/Lachlan513/NEXUS-AgentBridge/blob/main/docs/architecture.md) ·
+[Leases](https://github.com/Lachlan513/NEXUS-AgentBridge/blob/main/docs/leases.md) ·
+[Checkpoints](https://github.com/Lachlan513/NEXUS-AgentBridge/blob/main/docs/checkpoints.md) ·
+[Integrations](https://github.com/Lachlan513/NEXUS-AgentBridge/blob/main/docs/integrations.md) ·
+[Maintenance](https://github.com/Lachlan513/NEXUS-AgentBridge/blob/main/docs/maintenance.md) ·
+[Project origin](https://github.com/Lachlan513/NEXUS-AgentBridge/blob/main/docs/project-origin.md) ·
+[Roadmap](https://github.com/Lachlan513/NEXUS-AgentBridge/blob/main/docs/roadmap.md) ·
+[Changelog](https://github.com/Lachlan513/NEXUS-AgentBridge/blob/main/CHANGELOG.md) ·
+[Contributing](https://github.com/Lachlan513/NEXUS-AgentBridge/blob/main/CONTRIBUTING.md)
 
-The benchmark generates deliberately repetitive synthetic input and reports raw input/output bytes and elapsed time. This establishes deduplication behavior, not real token savings or provider speedups. See [benchmark methodology](docs/benchmarks.md).
-
-See [architecture](docs/architecture.md), [quickstart](docs/quickstart.md), [adapter guidance](docs/adapters.md), [contribution guidelines](CONTRIBUTING.md), [security](SECURITY.md) and [roadmap](docs/roadmap.md).
-
-## Status and limitations
-
-Early MVP; not a multi-tenant security boundary or autonomous agent scheduler. Agent labels are not identities, the database and its events are not encrypted or tamper-proof, and lease recovery is cooperative and callers must stop expired worker side effects; old clients must be upgraded before using the lease table. Store no secrets in notes, memory, CLI arguments or handoffs. The checkpoint budget bounds the serialized envelope; it does not measure model tokens or a complete provider prompt. Usage entries are supplied by the caller, not automatically collected. Live provider compatibility and real-world efficiency are not yet established. The runner inherits provider permissions and does not enforce isolation or prevent billing. Run it only in a trusted disposable workspace.
-
-Apache-2.0 licensed. Experimental version 0.3.0a1; source and wheel installation are supported. [Release instructions](docs/releasing.md) describe opt-in PyPI publishing; the first prerelease has been published and installation verified by the maintainer.
+Apache-2.0. An independent project, not affiliated with or endorsed by Anthropic or OpenAI.

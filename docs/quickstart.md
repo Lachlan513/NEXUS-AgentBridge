@@ -1,5 +1,14 @@
 # Quickstart
 
+To use AgentBridge from Claude Code, follow the [README](../README.md) and the [Claude Code guide](claude-code.md). This page covers the command line.
+
+```sh
+python -m venv .venv
+source .venv/bin/activate      # Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install nexus-agentbridge==0.4.0a1
+agentbridge-admin doctor
+```
+
 From the installed package, choose a database in a trusted local directory and use distinct worker labels. The examples use fictional identifiers.
 
 ```sh
@@ -19,4 +28,4 @@ The second claim exits with code 1. The original owner must stop working before 
 
 Use `agentbridge --help` for commands; `agentbridge transfer --help` for command-specific guidance.
 
-The offline demo (`python demo_workflow.py`) does not invoke a live model. No credentials are required. Keep the SQLite file private and out of Git. Never put private context or secrets in shell arguments or the ledger.
+From a source checkout, the offline demo (`python demo_workflow.py`) does not invoke a live model. No credentials are required. Keep the SQLite file private and out of Git. Never put private context or secrets in shell arguments or the ledger.

@@ -10,7 +10,11 @@ python -m pip install --no-deps dist/nexus_agentbridge-*.whl
 agentbridge-admin doctor
 ```
 
-Use a clean virtual environment. The version in pyproject.toml is authoritative. Do not overwrite registry versions; release prereleases as prereleases.
+Use a clean virtual environment. The version in pyproject.toml is authoritative; `bridge_mcp.py` and the plugin manifest must match it, which the tests check. Do not overwrite registry versions; release prereleases as prereleases.
+
+## After publishing
+
+Run the **Verify published package** workflow with the exact version. It installs from PyPI on Linux, macOS and Windows, runs the MCP checks and, on Linux and macOS, connects the real Claude Code CLI.
 
 ## GitHub package build / PyPI
 

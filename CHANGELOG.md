@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0a1 (experimental)
+
+- Added `agentbridge-mcp`, a dependency-free MCP server with ten tools and a worker name fixed at startup.
+- Added a Claude Code plugin and marketplace file.
+- Handoffs made through MCP read the commit from Git and refuse uncommitted changes.
+- Exchange inbox entries now include the checkpoint's `revision`. This is an additional field; existing fields and the database format are unchanged.
+- Added a two-process Git example, a coordination benchmark, and checks that use the official MCP SDK and the real Claude Code CLI.
+- Added Python 3.11 and 3.13 to CI, and a workflow that verifies the package published on PyPI.
+- Documented compatibility, benchmark results and measured adoption. Rewrote the README with links that also work on PyPI.
+
 ## 0.3.0a1 (experimental)
 
 - Added transactional checkpoint exchange and active-generation inbox, with safe replay handling.

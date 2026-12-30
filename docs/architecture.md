@@ -4,7 +4,8 @@ AgentBridge is a dependency-light local coordination tool, not an agent hosting 
 
 ```mermaid
 flowchart TD
-    A[Claude Code session] --> C[AgentBridge CLI or Python API]
+    A[Claude Code session] --> S[MCP server, one per session]
+    S --> C[AgentBridge CLI or Python API]
     B[Codex or other local worker] --> C
     C --> L[SQLite task and lease ledger]
     C --> M[Namespaced project memory]
@@ -24,6 +25,7 @@ flowchart TD
 | bridge_checkpoint.py | Full-envelope budgets, revision checks, integrity and review policy |
 | bridge_exchange.py | Atomic checkpoint delivery plus task lease transfer and active recipient inbox |
 | bridge_admin.py | SQLite online backup, usage import and local executable checks |
+| bridge_mcp.py | MCP stdio server with a fixed worker name and Git-observed revisions |
 | bridge_runner.py | Opt-in CLI adapter with timeout, working directory and no shell invocation |
 
 ## Intended workflow

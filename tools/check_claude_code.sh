@@ -27,6 +27,8 @@ with open(path, "w", encoding="utf-8") as target:
 PY
 claude mcp list | tee "$temp/direct.txt"
 grep -E 'agentbridge.*Connected' "$temp/direct.txt" >/dev/null
+# The server must have received AGENTBRIDGE_DB from the environment Claude Code runs in.
+test -f "$AGENTBRIDGE_DB" && rm "$AGENTBRIDGE_DB"
 claude mcp remove --scope user agentbridge
 
 echo "== plugin installation"
@@ -34,4 +36,5 @@ claude plugin marketplace add "$root"
 claude plugin install agentbridge@nexus-agentbridge
 claude mcp list | tee "$temp/plugin.txt"
 grep -E 'agentbridge.*Connected' "$temp/plugin.txt" >/dev/null
+test -f "$AGENTBRIDGE_DB"
 echo "Claude Code integration check passed"

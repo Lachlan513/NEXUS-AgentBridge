@@ -1,5 +1,7 @@
 # Agent adapters
 
+For interactive work, prefer the [MCP integration](claude-code.md). This page covers the older opt-in runner that starts a provider CLI once.
+
 Two supported experimental command patterns are Claude Code's `claude -p` and Codex's `codex exec -`. They require installed, appropriately authenticated CLIs for live usage.
 
 Preview without executing:
