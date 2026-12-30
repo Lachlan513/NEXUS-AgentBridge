@@ -2,6 +2,8 @@
 
 [![Tests](https://github.com/Lachlan513/NEXUS-AgentBridge/actions/workflows/test.yml/badge.svg)](https://github.com/Lachlan513/NEXUS-AgentBridge/actions/workflows/test.yml)
 
+[![PyPI](https://img.shields.io/pypi/v/nexus-agentbridge?include_prereleases)](https://pypi.org/project/nexus-agentbridge/)
+
 A lightweight, local-first coordination layer for developers using more than one AI coding agent. Keep work ownership, handoff context and project decisions in one SQLite database instead of reconstructing session state from scratch.
 
 ## Try a complete workflow
@@ -34,6 +36,18 @@ AgentBridge is a newly public, standalone implementation of general collaboratio
 - Installable Python CLI, offline three-agent integration example, unit tests and a reproducible synthetic context benchmark.
 
 The core has no third-party runtime dependencies and no network calls. A provider CLI is invoked only when explicitly requested.
+
+## Install from PyPI
+
+The experimental prerelease is available on [PyPI](https://pypi.org/project/nexus-agentbridge/). Use a clean virtual environment:
+
+```sh
+python -m pip install nexus-agentbridge==0.3.0a1
+agentbridge --help
+agentbridge-admin doctor
+```
+
+The maintainer verified installation and these commands on macOS with Python 3.14.3. This is a smoke test, not independent adoption or live provider validation.
 
 ## Install from source
 
@@ -107,4 +121,4 @@ See [architecture](docs/architecture.md), [quickstart](docs/quickstart.md), [ada
 
 Early MVP; not a multi-tenant security boundary or autonomous agent scheduler. Agent labels are not identities, the database and its events are not encrypted or tamper-proof, and lease recovery is cooperative and callers must stop expired worker side effects; old clients must be upgraded before using the lease table. Store no secrets in notes, memory, CLI arguments or handoffs. The checkpoint budget bounds the serialized envelope; it does not measure model tokens or a complete provider prompt. Usage entries are supplied by the caller, not automatically collected. Live provider compatibility and real-world efficiency are not yet established. The runner inherits provider permissions and does not enforce isolation or prevent billing. Run it only in a trusted disposable workspace.
 
-Apache-2.0 licensed. Experimental version 0.3.0a1; source and wheel installation are supported. [Release instructions](docs/releasing.md) describe opt-in PyPI publishing; registry availability is not yet established.
+Apache-2.0 licensed. Experimental version 0.3.0a1; source and wheel installation are supported. [Release instructions](docs/releasing.md) describe opt-in PyPI publishing; the first prerelease has been published and installation verified by the maintainer.
