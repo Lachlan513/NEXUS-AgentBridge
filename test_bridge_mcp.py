@@ -100,6 +100,9 @@ class McpTests(unittest.TestCase):
         for bad in ({"task": 7}, {"task": "x", "ttl": "9"}, {"task": "x", "ttl": 0}):
             self.refused(self.claude, "claim_task", **bad)
         self.refused(self.claude, "hand_off_task", task="t", generation=1, target="codex", summary="x", checks=3)
+        self.assertEqual(self.refused(self.claude, "remember", namespace="n", key="k", value="private\ud800"),
+                         "Text must be valid Unicode")
+        self.assertIn("already held", self.refused(self.codex, "claim_task", task="t"))
 
     def test_negotiation_and_errors(self):
         def ask(method, params=None, **extra):
@@ -111,6 +114,8 @@ class McpTests(unittest.TestCase):
         self.assertEqual(ask("nope")["error"]["code"], -32601)
         self.assertEqual(ask("tools/call", {"name": "call"})["error"]["code"], -32602)
         self.assertEqual(handle(self.claude, [])["error"]["code"], -32600)
+        self.assertEqual(ask(7)["error"]["code"], -32600)
+        self.assertIsNone(handle(self.claude, {"jsonrpc": "2.0", "id": 5, "result": {}}))
         self.assertIsNone(handle(self.claude, {"jsonrpc": "2.0", "method": "notifications/initialized"}))
 
     def test_stream_recovers_from_bad_input(self):

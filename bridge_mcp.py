@@ -104,7 +104,7 @@ class Worker:
     def claim_task(self, task, ttl=900):
         lease = self.db.claim_lease(task, self.agent, ttl)
         if lease is None:
-            raise ToolFailure("Task is unavailable: another worker holds it or it is finished")
+            raise ToolFailure("Task is unavailable: it is finished or already held (bridge_status lists holders)")
         return lease
 
     def renew_task(self, task, generation, ttl=900):
@@ -172,6 +172,8 @@ class Worker:
 def _tool_result(worker, name, arguments):
     try:
         value, failed = worker.call(name, arguments), False
+    except UnicodeError:
+        value, failed = {"error": "Text must be valid Unicode"}, True
     except (ToolFailure, ValueError) as exc:
         # ValueError messages in this package are fixed strings without user content.
         value, failed = {"error": str(exc)}, True
@@ -188,12 +190,14 @@ def handle(worker, message):
 
     if not isinstance(message, dict) or message.get("jsonrpc") != "2.0":
         return error(-32600, "Invalid request")
-    if "id" not in message or not isinstance(message.get("method"), str):
+    if "id" not in message or "method" not in message:
         # Notification, or a response to a request this server never sends.
         return None
     request_id, method = message["id"], message["method"]
     if isinstance(request_id, bool) or not isinstance(request_id, (str, int)):
         return error(-32600, "Invalid request id")
+    if not isinstance(method, str):
+        return error(-32600, "Invalid method", request_id)
     params = message.get("params", {})
     if not isinstance(params, dict):
         return error(-32602, "Invalid params", request_id)
