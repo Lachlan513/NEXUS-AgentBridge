@@ -8,5 +8,8 @@ version = "0.1.0"
 description = "Local task coordination for AI-assisted development"
 requires-python = ">=3.10"
 
+[project.scripts]
+agentbridge = "bridge_cli:main"
+
 [tool.setuptools]
-py-modules = ["agentbridge", "bridge_context"]
+py-modules = ["agentbridge", "bridge_context", "bridge_cli", "bridge_handoff"]
