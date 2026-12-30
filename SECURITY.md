@@ -5,3 +5,5 @@ Report vulnerabilities privately via GitHub private vulnerability reporting if a
 AgentBridge is an early prototype for trusted local collaborators. The SQLite database is not encrypted, and its events are not tamper-proof. Agent labels are not authenticated identities. Do not expose the database to other users or commit it, and do not store secrets in notes, memory, handoffs or usage records. Do not share the database over an unreliable network filesystem.
 
 CLI adapters default to dry-run. Live usage may transmit data and spend provider allowance. The wrapper does not isolate an agent, restrict its permissions or guarantee that all descendants stop at timeout. Use a disposable workspace and the provider's appropriate permission controls. No private code or data is automatically collected.
+
+Checkpoint digests are unkeyed integrity checks, not signatures, identity or authorization. Check results are caller-reported. Checkpoints may contain sensitive material; review before sending or committing, and use trusted channels. Git snapshots are informational, not proof of a build or test result.

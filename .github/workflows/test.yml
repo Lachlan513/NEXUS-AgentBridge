@@ -28,4 +28,7 @@ jobs:
       - run: python benchmark_context.py
       - run: python -m pip install .
       - run: agentbridge --help
+      - run: agentbridge-checkpoint create < examples/checkpoint.json > "$RUNNER_TEMP/checkpoint.json"
+      - run: agentbridge-checkpoint verify < "$RUNNER_TEMP/checkpoint.json"
+      - run: agentbridge-checkpoint git-snapshot .
       - run: printf 'Example prompt' | agentbridge run claude

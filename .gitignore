@@ -230,3 +230,7 @@ __marimo__/
 *.sqlite3
 *.sqlite3-*
 .agentbridge/
+
+# Generated checkpoint output may contain local context
+/checkpoint.json
+*.checkpoint.json

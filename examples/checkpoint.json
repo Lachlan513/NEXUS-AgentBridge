@@ -1,0 +1,11 @@
+{
+  "task": "sample-review",
+  "source": "claude",
+  "target": "codex",
+  "revision": "0000000000000000000000000000000000000000",
+  "summary": "Illustrative handoff for a fictional repository; replace revision with actual commit.",
+  "checks": [
+    {"name": "regression", "result": "unknown", "evidence": "Run tests against the exact revision before acceptance."}
+  ],
+  "context": ["Review the public API contract.", "Review the public API contract.", "Confirm backward compatibility."]
+}

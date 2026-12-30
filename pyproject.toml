@@ -18,6 +18,7 @@ Issues = "https://github.com/Lachlan513/NEXUS-AgentBridge/issues"
 
 [project.scripts]
 agentbridge = "bridge_cli:main"
+agentbridge-checkpoint = "bridge_checkpoint:main"
 
 [tool.setuptools]
-py-modules = ["agentbridge", "bridge_context", "bridge_cli", "bridge_handoff", "bridge_runner"]
+py-modules = ["agentbridge", "bridge_context", "bridge_cli", "bridge_handoff", "bridge_runner", "bridge_checkpoint"]

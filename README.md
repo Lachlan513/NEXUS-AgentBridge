@@ -4,11 +4,16 @@
 
 A lightweight, local-first coordination layer for developers using more than one AI coding agent. Keep work ownership, handoff context and project decisions in one SQLite database instead of reconstructing session state from scratch.
 
+## Project origins
+
+AgentBridge is a newly public, standalone implementation of general collaboration patterns used in the larger private NEXUS development project. It grew from the need to coordinate separate AI coding sessions, preserve task ownership, and exchange exact-revision test evidence without repeatedly rebuilding context. The private NEXUS collaboration records predate this public repository; the standalone source code and public history are new. No private source, history, infrastructure configuration or credentials were copied into this repository. See [project origin and scope](docs/project-origin.md).
+
 ## What works today
 
 - Atomic task claims, transfers, releases and completion; simultaneous claims have a single winner.
 - Task event history and recovery notes, persistent namespaced memory.
 - Portable JSON handoff records with exact-string deduplication and UTF-8 byte budgets.
+- Revision-bound checkpoints: SHA-1/SHA-256 Git snapshot inspection, structured check reports, full serialized byte budgets, and integrity validation.
 - Caller-supplied token count accounting, grouped by agent and source.
 - Experimental Claude Code and Codex CLI adapters with explicit opt-in execution, timeouts and dry-run previews.
 - Installable Python CLI, offline example, unit tests and a reproducible synthetic context benchmark.
@@ -46,6 +51,16 @@ A handoff prints a JSON record; transfer changes task ownership. Neither sends t
 python -m unittest discover -v
 python benchmark_context.py
 ```
+
+## Revision-bound handoffs
+
+```sh
+agentbridge-checkpoint git-snapshot .
+agentbridge-checkpoint create < examples/checkpoint.json > checkpoint.json
+agentbridge-checkpoint verify < checkpoint.json
+```
+
+The example is fictional. Replace its placeholder revision with an exact commit, and supply truthful check reports. See [checkpoint protocol](docs/checkpoints.md). The digest detects changes but is not a signature.
 
 ## Measure and contribute
 
