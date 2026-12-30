@@ -139,14 +139,60 @@ def git_snapshot(workdir):
     return {"revision": revision, "dirty": dirty}
 
 
+def evaluate_checkpoint(raw, required_checks, *, expected_revision=None, workdir=None,
+                        max_bytes=DEFAULT_BUDGET):
+    """Fail closed on missing, failed or stale *reported* evidence.
+
+    This evaluates a local review policy. It does not authenticate check reports,
+    confer owner approval, or authorize deployment.
+    """
+    if not isinstance(required_checks, (list, tuple)) or not required_checks:
+        raise ValueError("At least one required check is needed")
+    for name in required_checks:
+        _label(name)
+    if len(set(required_checks)) != len(required_checks):
+        raise ValueError("Required check names must be unique")
+    if expected_revision is None and workdir is None:
+        raise ValueError("A trusted expected revision or explicit repository is required")
+    if expected_revision is not None:
+        _revision(expected_revision)
+    payload = verify_checkpoint(raw, max_bytes)
+    reasons = []
+    if workdir is not None:
+        snap = git_snapshot(workdir)
+        if snap["dirty"]:
+            reasons.append({"code": "dirty-worktree"})
+        if expected_revision is not None and snap["revision"] != expected_revision:
+            reasons.append({"code": "local-revision-mismatch"})
+        expected_revision = snap["revision"]
+    if payload["revision"] != expected_revision:
+        reasons.append({"code": "checkpoint-revision-mismatch"})
+    checks = {check["name"]: check["result"] for check in payload["checks"]}
+    for name in required_checks:
+        if name not in checks:
+            reasons.append({"code": "missing-check", "check": name})
+        elif checks[name] != "pass":
+            reasons.append({"code": "required-check-not-passed", "check": name,
+                            "result": checks[name]})
+    for name, result in checks.items():
+        if result == "fail" and name not in required_checks:
+            reasons.append({"code": "reported-failure", "check": name})
+    return {"ready_for_review": not reasons, "reasons": reasons,
+            "revision": payload["revision"], "evidence": "caller-reported",
+            "authorized_to_deploy": False}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("create", "verify"):
+    for name in ("create", "verify", "evaluate"):
         p = sub.add_parser(name)
         p.add_argument("--budget", type=int, default=DEFAULT_BUDGET)
-        if name == "verify":
+        if name in ("verify", "evaluate"):
             p.add_argument("--expect-revision")
+        if name == "evaluate":
+            p.add_argument("--workdir")
+            p.add_argument("--require-check", action="append", required=True)
     p = sub.add_parser("git-snapshot")
     p.add_argument("workdir")
     args = parser.parse_args(argv)
@@ -160,6 +206,11 @@ def main(argv=None):
             if args.command == "create":
                 spec = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_pairs)
                 sys.stdout.buffer.write(create_checkpoint(spec, args.budget))
+            elif args.command == "evaluate":
+                result = evaluate_checkpoint(raw, args.require_check, expected_revision=args.expect_revision,
+                                             workdir=args.workdir, max_bytes=args.budget)
+                print(json.dumps(result, sort_keys=True))
+                return 0 if result["ready_for_review"] else 3
             else:
                 result = verify_checkpoint(raw, args.budget, args.expect_revision)
                 print(json.dumps({"valid": True, "revision": result["revision"],

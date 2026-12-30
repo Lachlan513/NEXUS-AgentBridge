@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 (development version)
+
+- Added recoverable leases with expiring ownership, renewal and generation fencing.
+- Added review readiness evaluation against an expected commit and required reported checks.
+- Added aggregate status, CLI error handling, migration and architecture documentation.
+- Expanded regression tests, multi-version CI and installed-wheel smoke tests.
+- Added contributor issue and pull request templates.
+
+Upgrade all ledger clients before using leases; older clients do not understand the lease table.
+
 ## 0.1.0 (development MVP)
 
 - Added a local transactional task ledger with explicit handoff, release and recovery.

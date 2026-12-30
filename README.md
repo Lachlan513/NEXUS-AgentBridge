@@ -11,9 +11,10 @@ AgentBridge is a newly public, standalone implementation of general collaboratio
 ## What works today
 
 - Atomic task claims, transfers, releases and completion; simultaneous claims have a single winner.
+- Recoverable task leases with TTLs, renewal and generation fencing; stale workers cannot mutate a reclaimed lease through the current ledger API.
 - Task event history and recovery notes, persistent namespaced memory.
 - Portable JSON handoff records with exact-string deduplication and UTF-8 byte budgets.
-- Revision-bound checkpoints: SHA-1/SHA-256 Git snapshot inspection, structured check reports, full serialized byte budgets, and integrity validation.
+- Revision-bound checkpoints: SHA-1/SHA-256 Git snapshot inspection, structured check reports, full serialized byte budgets, integrity validation and fail-closed review readiness policy.
 - Caller-supplied token count accounting, grouped by agent and source.
 - Experimental Claude Code and Codex CLI adapters with explicit opt-in execution, timeouts and dry-run previews.
 - Installable Python CLI, offline example, unit tests and a reproducible synthetic context benchmark.
@@ -52,6 +53,17 @@ python -m unittest discover -v
 python benchmark_context.py
 ```
 
+## Recover an interrupted task
+
+```sh
+agentbridge --db demo.db lease-claim review-42 claude --ttl 300
+agentbridge --db demo.db lease-transfer review-42 claude 1 codex --note "Review change"
+agentbridge --db demo.db lease-finish review-42 codex 2
+agentbridge --db demo.db status
+```
+
+Example assumes a fresh task. Always use the generation returned by the command. See [leases](docs/leases.md) for expiry, recovery and upgrade requirements; upgrade all clients before using leases. The ledger cannot stop external file modifications by an expired process.
+
 ## Revision-bound handoffs
 
 ```sh
@@ -66,10 +78,10 @@ The example is fictional. Replace its placeholder revision with an exact commit,
 
 The benchmark generates deliberately repetitive synthetic input and reports raw input/output bytes and elapsed time. This establishes deduplication behavior, not real token savings or provider speedups. See [benchmark methodology](docs/benchmarks.md).
 
-See [quickstart](docs/quickstart.md), [adapter guidance](docs/adapters.md), [contribution guidelines](CONTRIBUTING.md), [security](SECURITY.md) and [roadmap](docs/roadmap.md).
+See [architecture](docs/architecture.md), [quickstart](docs/quickstart.md), [adapter guidance](docs/adapters.md), [contribution guidelines](CONTRIBUTING.md), [security](SECURITY.md) and [roadmap](docs/roadmap.md).
 
 ## Status and limitations
 
-Early MVP; not a multi-tenant security boundary or autonomous agent scheduler. Agent labels are not identities, the database and its events are not encrypted or tamper-proof, and task recovery is explicit rather than lease-based. Store no secrets in notes, memory, CLI arguments or handoffs. Budgeting measures context bytes, not the full serialized prompt or model tokens. Usage entries are supplied by the caller, not automatically collected. Live provider compatibility and real-world efficiency are not yet established. The runner inherits provider permissions and does not enforce isolation or prevent billing. Run it only in a trusted disposable workspace.
+Early MVP; not a multi-tenant security boundary or autonomous agent scheduler. Agent labels are not identities, the database and its events are not encrypted or tamper-proof, and lease recovery is cooperative and callers must stop expired worker side effects; old clients must be upgraded before using the lease table. Store no secrets in notes, memory, CLI arguments or handoffs. The checkpoint budget bounds the serialized envelope; it does not measure model tokens or a complete provider prompt. Usage entries are supplied by the caller, not automatically collected. Live provider compatibility and real-world efficiency are not yet established. The runner inherits provider permissions and does not enforce isolation or prevent billing. Run it only in a trusted disposable workspace.
 
-Apache-2.0 licensed.
+Apache-2.0 licensed. Early development version 0.2.0; source installation is supported, registry distribution is not yet established.

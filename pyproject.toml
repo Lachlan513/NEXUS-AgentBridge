@@ -4,13 +4,21 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nexus-agentbridge"
-version = "0.1.0"
-description = "Local task coordination for AI-assisted development"
+version = "0.2.0"
+description = "Local-first task leasing, revision-aware handoffs, and review gates for AI-assisted development"
 requires-python = ">=3.10"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 dependencies = []
+keywords = ["ai-agents", "developer-tools", "sqlite", "git", "coordination"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development",
+]
 
 [project.urls]
 Repository = "https://github.com/Lachlan513/NEXUS-AgentBridge"

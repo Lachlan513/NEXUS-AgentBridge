@@ -2,12 +2,14 @@
 import argparse
 import json
 import sys
+import sqlite3
+import subprocess
 from agentbridge import Ledger
 from bridge_handoff import handoff
 from bridge_runner import run_agent
 
 
-def main(argv=None):
+def _main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", default="agentbridge.db")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -19,6 +21,20 @@ def main(argv=None):
             p.add_argument("target")
         if command != "claim":
             p.add_argument("--note", default="")
+    for name in ("lease-claim", "lease-renew", "lease-finish", "lease-release", "lease-transfer"):
+        p = sub.add_parser(name)
+        p.add_argument("task")
+        p.add_argument("owner")
+        if name != "lease-claim":
+            p.add_argument("generation", type=int)
+        if name == "lease-transfer":
+            p.add_argument("target")
+        if name in ("lease-claim", "lease-renew", "lease-transfer"):
+            p.add_argument("--ttl", type=int, default=300)
+        if name in ("lease-finish", "lease-release", "lease-transfer"):
+            p.add_argument("--note", default="")
+    sub.add_parser("leases")
+    sub.add_parser("status")
     sub.add_parser("list")
     sub.add_parser("usage")
     p = sub.add_parser("events")
@@ -56,6 +72,26 @@ def main(argv=None):
         print(json.dumps(result))
         return int(bool(result.get("returncode", 0)))
     ledger = Ledger(args.db)
+    if args.command == "status":
+        print(json.dumps(ledger.status()))
+        return 0
+    if args.command == "leases":
+        print(json.dumps(ledger.leases()))
+        return 0
+    if args.command.startswith("lease-"):
+        if args.command == "lease-claim":
+            result = ledger.claim_lease(args.task, args.owner, args.ttl)
+        elif args.command == "lease-renew":
+            result = ledger.renew_lease(args.task, args.owner, args.generation, args.ttl)
+        elif args.command == "lease-transfer":
+            result = ledger.transfer_lease(args.task, args.owner, args.generation,
+                                           args.target, args.ttl, args.note)
+        elif args.command == "lease-finish":
+            result = ledger.finish_lease(args.task, args.owner, args.generation, args.note)
+        else:
+            result = ledger.release_lease(args.task, args.owner, args.generation, args.note)
+        print(json.dumps(result))
+        return 0 if result else 1
     if args.command in ("list", "usage", "events", "recall"):
         value = {"list": lambda: ledger.tasks(),
                  "usage": lambda: ledger.usage_summary(),
@@ -80,6 +116,15 @@ def main(argv=None):
     else:
         ok = ledger.finish(args.task, args.owner, args.note)
     return 0 if ok else 1
+
+
+def main(argv=None):
+    try:
+        return _main(argv)
+    except (ValueError, OSError, sqlite3.Error, subprocess.SubprocessError) as exc:
+        # Avoid echoing private prompts or filesystem paths in diagnostics.
+        print(f"AgentBridge operation failed: {type(exc).__name__}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

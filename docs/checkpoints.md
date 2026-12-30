@@ -31,3 +31,14 @@ Duplicate context strings are removed; remaining chunks are selected in input or
 ## Trust
 
 The digest is unkeyed and can be recomputed by anyone who changes the payload. It cannot establish author identity, prevent malicious alteration, prove CI results, or replace permission checks. Use trusted channels and independently inspect real revision and test evidence. Never upload private context inadvertently; generated checkpoint files are local by default.
+
+## Review readiness policy
+
+```sh
+agentbridge-checkpoint evaluate --expect-revision ACTUAL_FULL_SHA \
+  --require-check unit --require-check security < checkpoint.json
+```
+
+Alternatively pass `--workdir /path/to/trusted/repo` to read the local revision and reject a dirty worktree. The evaluator requires a trusted expected revision or explicit repository, and at least one required check. Missing, skipped, failed or unknown required checks block readiness. A failure reported for a non-required check also blocks readiness. Exit code 0 means the supplied information is ready for human review, 3 means a valid checkpoint did not satisfy policy, and 1 means malformed input or operational error.
+
+The result always sets `authorized_to_deploy` to false and labels evidence as caller-reported. Independently verify actual test runs and approval status. A matching SHA-256 digest is not proof of the sender's identity or the truth of the contents.

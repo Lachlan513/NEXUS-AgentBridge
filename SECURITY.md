@@ -7,3 +7,5 @@ AgentBridge is an early prototype for trusted local collaborators. The SQLite da
 CLI adapters default to dry-run. Live usage may transmit data and spend provider allowance. The wrapper does not isolate an agent, restrict its permissions or guarantee that all descendants stop at timeout. Use a disposable workspace and the provider's appropriate permission controls. No private code or data is automatically collected.
 
 Checkpoint digests are unkeyed integrity checks, not signatures, identity or authorization. Check results are caller-reported. Checkpoints may contain sensitive material; review before sending or committing, and use trusted channels. Git snapshots are informational, not proof of a build or test result.
+
+Task leases fence cooperative ledger mutations, not process execution, file changes, authentication or external side effects. All clients of a leased database must support the lease schema; older versions can bypass lease fencing. Back up databases before upgrade and use trusted local clocks and storage. The review readiness policy is based on locally validated envelopes and reported results; it never confers deployment authorization.
