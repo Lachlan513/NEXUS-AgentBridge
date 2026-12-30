@@ -4,6 +4,18 @@
 
 A lightweight, local-first coordination layer for developers using more than one AI coding agent. Keep work ownership, handoff context and project decisions in one SQLite database instead of reconstructing session state from scratch.
 
+## Try a complete workflow
+
+From a clone or checked-out source archive, with Python 3.10+ and Git installed:
+
+```sh
+python -m pip install .
+python examples/git_review_demo.py --object-format sha1
+python examples/git_review_demo.py --object-format sha256
+```
+
+The demo creates a disposable Git repository, runs real local unit-test processes, transfers a revision-bound checkpoint and demonstrates stale-owner rejection and a dirty-worktree review block. It does not invoke an AI provider or touch an existing project. This is a controlled toy workload, not evidence of independent ecosystem adoption. SHA-256 requires a Git version with object-format support.
+
 ## Project origins
 
 AgentBridge is a newly public, standalone implementation of general collaboration patterns used in the larger private NEXUS development project. It grew from the need to coordinate separate AI coding sessions, preserve task ownership, and exchange exact-revision test evidence without repeatedly rebuilding context. The private NEXUS collaboration records predate this public repository; the standalone source code and public history are new. No private source, history, infrastructure configuration or credentials were copied into this repository. See [project origin and scope](docs/project-origin.md).

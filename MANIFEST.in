@@ -1,7 +1,7 @@
 include LICENSE README.md CHANGELOG.md CONTRIBUTING.md SECURITY.md
 recursive-include docs *.md
 include examples/checkpoint.json examples/usage.json examples/recovery_demo.py examples/three_agent_demo.py
-include demo_workflow.py benchmark_context.py
+include demo_workflow.py benchmark_context.py examples/git_review_demo.py
 include test_*.py
 global-exclude *.db *.sqlite *.sqlite3 *.pyc .env .pypirc
 prune build

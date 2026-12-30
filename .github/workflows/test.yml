@@ -50,6 +50,8 @@ jobs:
           agentbridge-checkpoint --help
       - run: python examples/recovery_demo.py
       - run: python examples/three_agent_demo.py
+      - run: python examples/git_review_demo.py --object-format sha1
+      - run: python examples/git_review_demo.py --object-format sha256
       - run: agentbridge-admin doctor
       - run: agentbridge-exchange --help
       - run: agentbridge --help
