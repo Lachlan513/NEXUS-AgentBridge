@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import redirect_stdout, redirect_stderr
+from contextlib import closing, redirect_stdout, redirect_stderr
 from pathlib import Path
 from unittest.mock import patch
 
@@ -78,7 +78,7 @@ class LeaseTests(unittest.TestCase):
 
     def test_manual_legacy_database_migration(self):
         path = Path(self.temp.name) / "legacy.db"
-        with sqlite3.connect(path) as db:
+        with closing(sqlite3.connect(path)) as db, db:
             db.execute("CREATE TABLE tasks(id TEXT PRIMARY KEY, owner TEXT NOT NULL, status TEXT NOT NULL, note TEXT NOT NULL DEFAULT '')")
             db.execute("INSERT INTO tasks VALUES ('old','a','active','legacy')")
         migrated = Ledger(path)

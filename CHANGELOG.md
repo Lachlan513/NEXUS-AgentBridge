@@ -5,6 +5,7 @@
 - Added transactional checkpoint exchange and active-generation inbox, with safe replay handling.
 - Added verified local SQLite backup, transactional idempotent usage import and offline doctor command.
 - Added three-agent offline integration example and recovery/atomicity regression tests.
+- Expanded CI to Windows and macOS; explicitly close SQLite connections in migration test fixtures.
 - Added package artifacts, checksum workflow and explicitly opted-in Trusted Publisher publishing path.
 - Expanded integration, maintenance and release documentation.
 
