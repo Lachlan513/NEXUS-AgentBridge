@@ -11,6 +11,8 @@ python -m pip install .
 python -m unittest discover -v
 python demo_workflow.py
 python examples/recovery_demo.py
+python examples/three_agent_demo.py
+agentbridge-admin doctor
 ```
 
 Use Python 3.10 or newer. On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`. Git snapshot tests require a recent Git version with SHA-256 object-format support.

@@ -234,3 +234,8 @@ __marimo__/
 # Generated checkpoint output may contain local context
 /checkpoint.json
 *.checkpoint.json
+
+# Local outputs may include private handoff data
+/received.json
+/usage.json
+/SHA256SUMS

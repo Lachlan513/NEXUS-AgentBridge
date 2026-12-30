@@ -1,0 +1,28 @@
+# Packaging and releasing
+
+Python 3.10+; no third-party runtime requirements. The public CI checks the source and installs a wheel into an environment outside the checkout.
+
+Build a wheel locally:
+
+```sh
+python -m pip wheel --no-deps --wheel-dir dist .
+python -m pip install --no-deps dist/nexus_agentbridge-*.whl
+agentbridge-admin doctor
+```
+
+Use a clean virtual environment. The version in pyproject.toml is authoritative. Do not overwrite registry versions; release prereleases as prereleases.
+
+## GitHub package build / PyPI
+
+The **Package release** workflow can be run manually on the intended revision from Actions and creates downloadable wheel/sdist artifacts plus SHA-256 checksums. Publication is off by default. Only the main branch can request the optional PyPI step.
+
+Before the actual registry upload, the package name must be available (or already owned by the maintainer). A maintainer must configure a PyPI account and [pending Trusted Publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/) (or an existing project's publisher) as follows:
+
+- Owner: Lachlan513
+- Repository: NEXUS-AgentBridge
+- Workflow: package-release.yml
+- Environment: pypi
+
+Configure the GitHub `pypi` environment to restrict release access to trusted branches and require appropriate approval where supported. Do not add long-lived tokens to source. Review a passing package artifact build, then explicitly dispatch with the publication checkbox enabled. OIDC permissions exist only on the publication job; no pull request or ordinary push publishes anything. This is a publishing mechanism, not evidence that a distribution already exists on PyPI. Never claim registry downloads before they are observed.
+
+The project remains experimental. Release notes should distinguish locally passing tests, hosted CI results and unverified real-model behavior.

@@ -4,12 +4,20 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     timeout-minutes: 8
     strategy:
       fail-fast: false
       matrix:
-        python: ['3.10', '3.12', '3.14']
+        include:
+          - {os: ubuntu-latest, python: '3.10'}
+          - {os: ubuntu-latest, python: '3.12'}
+          - {os: ubuntu-latest, python: '3.14'}
+          - {os: windows-latest, python: '3.12'}
+          - {os: macos-latest, python: '3.12'}
     steps:
       - name: Fetch exact revision
         env:
@@ -41,6 +49,9 @@ jobs:
           agentbridge --db "$RUNNER_TEMP/bridge.db" status
           agentbridge-checkpoint --help
       - run: python examples/recovery_demo.py
+      - run: python examples/three_agent_demo.py
+      - run: agentbridge-admin doctor
+      - run: agentbridge-exchange --help
       - run: agentbridge --help
       - run: agentbridge-checkpoint create < examples/checkpoint.json > "$RUNNER_TEMP/checkpoint.json"
       - run: agentbridge-checkpoint verify < "$RUNNER_TEMP/checkpoint.json"

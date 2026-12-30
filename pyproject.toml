@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nexus-agentbridge"
-version = "0.2.0"
+version = "0.3.0a1"
 description = "Local-first task leasing, revision-aware handoffs, and review gates for AI-assisted development"
 requires-python = ">=3.10"
 readme = "README.md"
@@ -27,6 +27,8 @@ Issues = "https://github.com/Lachlan513/NEXUS-AgentBridge/issues"
 [project.scripts]
 agentbridge = "bridge_cli:main"
 agentbridge-checkpoint = "bridge_checkpoint:main"
+agentbridge-exchange = "bridge_exchange:main"
+agentbridge-admin = "bridge_admin:main"
 
 [tool.setuptools]
-py-modules = ["agentbridge", "bridge_context", "bridge_cli", "bridge_handoff", "bridge_runner", "bridge_checkpoint"]
+py-modules = ["agentbridge", "bridge_context", "bridge_cli", "bridge_handoff", "bridge_runner", "bridge_checkpoint", "bridge_exchange", "bridge_admin"]

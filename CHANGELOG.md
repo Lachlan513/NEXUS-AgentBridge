@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0a1 (experimental)
+
+- Added transactional checkpoint exchange and active-generation inbox, with safe replay handling.
+- Added verified local SQLite backup, transactional idempotent usage import and offline doctor command.
+- Added three-agent offline integration example and recovery/atomicity regression tests.
+- Added package artifacts, checksum workflow and explicitly opted-in Trusted Publisher publishing path.
+- Expanded integration, maintenance and release documentation.
+
+No live provider calls or external adoption are claimed.
+
 ## 0.2.0 (development version)
 
 - Added recoverable leases with expiring ownership, renewal and generation fencing.

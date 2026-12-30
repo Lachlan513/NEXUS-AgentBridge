@@ -22,6 +22,8 @@ flowchart TD
 | bridge_context.py | Exact-string deduplication within a context byte budget |
 | bridge_handoff.py | Simple portable JSON handoffs |
 | bridge_checkpoint.py | Full-envelope budgets, revision checks, integrity and review policy |
+| bridge_exchange.py | Atomic checkpoint delivery plus task lease transfer and active recipient inbox |
+| bridge_admin.py | SQLite online backup, usage import and local executable checks |
 | bridge_runner.py | Opt-in CLI adapter with timeout, working directory and no shell invocation |
 
 ## Intended workflow

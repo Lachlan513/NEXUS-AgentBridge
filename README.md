@@ -17,7 +17,9 @@ AgentBridge is a newly public, standalone implementation of general collaboratio
 - Revision-bound checkpoints: SHA-1/SHA-256 Git snapshot inspection, structured check reports, full serialized byte budgets, integrity validation and fail-closed review readiness policy.
 - Caller-supplied token count accounting, grouped by agent and source.
 - Experimental Claude Code and Codex CLI adapters with explicit opt-in execution, timeouts and dry-run previews.
-- Installable Python CLI, offline example, unit tests and a reproducible synthetic context benchmark.
+- Durable checkpoint inbox: atomic ownership transfer, generation-bound delivery and idempotent retries.
+- Local database backups, deduplicated usage imports, and offline executable availability checks.
+- Installable Python CLI, offline three-agent integration example, unit tests and a reproducible synthetic context benchmark.
 
 The core has no third-party runtime dependencies and no network calls. A provider CLI is invoked only when explicitly requested.
 
@@ -74,6 +76,15 @@ agentbridge-checkpoint verify < checkpoint.json
 
 The example is fictional. Replace its placeholder revision with an exact commit, and supply truthful check reports. See [checkpoint protocol](docs/checkpoints.md). The digest detects changes but is not a signature.
 
+## Coordinate three agents without a model call
+
+```sh
+python examples/three_agent_demo.py
+agentbridge-admin doctor
+```
+
+Use [integration instructions](docs/integrations.md) to deliver revision-bound checkpoints atomically between independently running Claude Code, Codex and local agents. [Local maintenance](docs/maintenance.md) covers backups and normalized usage imports. All example outcomes are synthetic, not live model benchmarks.
+
 ## Measure and contribute
 
 The benchmark generates deliberately repetitive synthetic input and reports raw input/output bytes and elapsed time. This establishes deduplication behavior, not real token savings or provider speedups. See [benchmark methodology](docs/benchmarks.md).
@@ -84,4 +95,4 @@ See [architecture](docs/architecture.md), [quickstart](docs/quickstart.md), [ada
 
 Early MVP; not a multi-tenant security boundary or autonomous agent scheduler. Agent labels are not identities, the database and its events are not encrypted or tamper-proof, and lease recovery is cooperative and callers must stop expired worker side effects; old clients must be upgraded before using the lease table. Store no secrets in notes, memory, CLI arguments or handoffs. The checkpoint budget bounds the serialized envelope; it does not measure model tokens or a complete provider prompt. Usage entries are supplied by the caller, not automatically collected. Live provider compatibility and real-world efficiency are not yet established. The runner inherits provider permissions and does not enforce isolation or prevent billing. Run it only in a trusted disposable workspace.
 
-Apache-2.0 licensed. Early development version 0.2.0; source installation is supported, registry distribution is not yet established.
+Apache-2.0 licensed. Experimental version 0.3.0a1; source and wheel installation are supported. [Release instructions](docs/releasing.md) describe opt-in PyPI publishing; registry availability is not yet established.
